@@ -1,11 +1,18 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { FAKE_DOCUMENTS, FakeDocument } from './fake-documents.data';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 @Injectable()
 export class DocumentsService {
   private readonly documents: FakeDocument[] = [...FAKE_DOCUMENTS];
+  private readonly backendRoot = resolve(__dirname, '..', '..');
+  private readonly fakePdfDir = join(
+    this.backendRoot,
+    '..',
+    'data',
+    'fake-pdfs',
+  );
 
   list(): FakeDocument[] {
     return this.documents;
@@ -32,13 +39,7 @@ export class DocumentsService {
 
   resolvePdfPath(id: string): string {
     const doc = this.findById(id);
-    const filePath = join(
-      process.cwd(),
-      '..',
-      'data',
-      'fake-pdfs',
-      doc.fileName,
-    );
+    const filePath = join(this.fakePdfDir, doc.fileName);
     if (!existsSync(filePath)) {
       throw new NotFoundException(`PDF no encontrado para ${id}`);
     }

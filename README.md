@@ -77,3 +77,62 @@ Eventos emitidos:
 - token: fragmentos de respuesta
 - done: payload final con answer y retrieval
 - error: fallo en stream
+
+## Despliegue en Railway
+
+Este repo se despliega mejor como dos servicios separados en Railway:
+
+- Servicio 1: backend (NestJS)
+- Servicio 2: frontend (Vite preview)
+
+### 1) Crear servicio backend
+
+En Railway, crea un servicio desde este repositorio y usa:
+
+- Root Directory: `/`
+- Build Command:
+
+	yarn install --frozen-lockfile && yarn workspace backend build
+
+- Start Command:
+
+	yarn workspace backend start:prod
+
+Variables de entorno minimas en backend:
+
+- `PORT` (Railway la inyecta automaticamente)
+- `USE_BEDROCK=true` (o `false` para modo demo local)
+- `AWS_REGION`
+- `BEDROCK_MODEL_ID`
+- `AWS_ACCESS_KEY_ID`
+- `AWS_SECRET_ACCESS_KEY`
+- `AWS_SESSION_TOKEN` (solo si aplica)
+
+Si quieres mantener retrieval local, deja `OPENSEARCH_NODE` vacio.
+
+### 2) Crear servicio frontend
+
+En Railway, crea otro servicio desde el mismo repositorio y usa:
+
+- Root Directory: `/`
+- Build Command:
+
+	yarn install --frozen-lockfile && yarn workspace frontend build
+
+- Start Command:
+
+	yarn workspace frontend preview --host 0.0.0.0 --port $PORT
+
+Variables de entorno en frontend:
+
+- `VITE_API_URL=https://<tu-backend-railway>/api`
+
+Importante: `VITE_API_URL` se usa en build, asi que al cambiarla debes redeployar el frontend.
+
+### 3) Verificacion rapida
+
+1. Abrir frontend remoto
+2. Hacer login fake con nombre
+3. Enviar una pregunta en chat
+4. Verificar respuesta SSE
+5. Revisar logs en `backend/logs/access-log.txt`
