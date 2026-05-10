@@ -1,0 +1,17 @@
+{
+    "name": "arquitectura-ia-mvp",
+    "version": "0.1.0",
+    "private": true,
+    "workspaces": [
+        "frontend",
+        "backend"
+    ],
+    "scripts": {
+        "dev": "concurrently \"yarn workspace frontend dev\" \"yarn workspace backend start:dev\"",
+        "build": "yarn workspace frontend build && yarn workspace backend build"
+    },
+    "devDependencies": {
+        "concurrently": "^9.0.1",
+        "pdfkit": "^0.18.0"
+    }
+}
