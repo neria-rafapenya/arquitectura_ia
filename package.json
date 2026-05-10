@@ -8,7 +8,9 @@
     ],
     "scripts": {
         "dev": "concurrently \"yarn workspace frontend dev\" \"yarn workspace backend start:dev\"",
-        "build": "yarn workspace frontend build && yarn workspace backend build"
+        "build": "npm run build --workspace frontend && npm run build --workspace backend",
+        "build:backend": "npm run build --workspace backend",
+        "start": "npm run start:prod --workspace backend"
     },
     "devDependencies": {
         "concurrently": "^9.0.1",
